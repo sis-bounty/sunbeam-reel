@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sunbeam Reel — a bright little fishing festival</title>
+<title>Sunbeam Reel — 3 spots, 12 fish, tension reel, catch log, dock shop, SUN KOI</title>
 <style>
   html,body{margin:0;height:100%;background:#0b3d5c;overflow:hidden}
   body{display:grid;place-items:center;font-family:Verdana,Geneva,sans-serif}
@@ -57,7 +57,7 @@ function freshGame(){
  return {mode:'title',t:0,day:1,casts:8,coins:40,caught:0,totalKg:0,best:null,spot:0,
   unlocked:[true,false,false],levels:{rod:0,lure:0,line:0,bait:0},log:[],dayCoins:0,dayCaught:0,
   power:0,chargeDir:1,bobber:{x:760,y:470},castFrom:{x:392,y:300},castTo:{x:760,y:470},fly:0,
-  wait:0,biteWindow:0,fish:null,progress:0,tension:0,surge:0,message:'',msgT:0,muted:false,
+  wait:0,biteWindow:0,fish:null,progress:0,tension:0,surge:0,depth:'Mid-water',message:'',msgT:0,muted:false,
   panel:null,holding:false,shot:false,splash:[],ripples:[],clouds:[],swimmers:[],won:false};
 }
 G=freshGame();
@@ -85,11 +85,16 @@ function chooseFish(){
  const list=SPOTS[G.spot].fish, luck=G.levels.lure;
  let pool=[];
  list.forEach(f=>{let w=f.rare===1?46:f.rare===2?27:f.rare===3?15:f.rare===4?8:4;
-   w*=1+luck*(f.rare-1)*.38;pool.push([f,w])});
+   w*=1+luck*(f.rare-1)*.38;
+   // cast depth steers the pool: deep water hides the rare, valuable fish
+   if(G.depth==='Deep')w*=f.rare>=3?2.1:.5;
+   else if(G.depth==='Shallow')w*=f.rare<=2?1.6:.55;
+   pool.push([f,w])});
  let sum=pool.reduce((a,p)=>a+p[1],0),roll=rnd()*sum,spec=pool[0][0];
  for(const p of pool){roll-=p[1];if(roll<=0){spec=p[0];break}}
  const kg=+rr(spec.kg[0],spec.kg[1]).toFixed(1);
- const value=Math.round(spec.coins*(0.75+kg/(spec.kg[1]+.6))*(1+G.spot*.12));
+ const value=Math.round(spec.coins*(0.75+kg/(spec.kg[1]+.6))*(1+G.spot*.12)
+   *(G.depth==='Deep'?1.15:1));
  return {...spec,kg,value,x:G.bobber.x+70,y:G.bobber.y+55,dir:-1,ph:rr(0,TAU)};
 }
 function addCatch(f){
@@ -118,6 +123,7 @@ function startCharge(){
 function releaseCast(){
  if(G.mode!=='charging')return;
  G.casts--;G.mode='flying';G.fly=0;
+ G.depth=G.power<38?'Shallow':G.power<72?'Mid-water':'Deep';
  const dist=330+G.power*5.4;
  G.castTo={x:clamp(392+dist,700,1180),y:rr(452,492)};
  G.castFrom={x:392,y:292};sfx.cast();
@@ -168,7 +174,8 @@ function update(dt){
    G.bobber.x=lerp(G.castFrom.x,G.castTo.x,t);
    G.bobber.y=lerp(G.castFrom.y,G.castTo.y,t)-Math.sin(t*Math.PI)*190;
    if(G.fly>=1){G.mode='waiting';G.bobber.y=G.castTo.y;G.wait=rr(1.4,3.6)-G.levels.bait*.35;
-     splash(G.bobber.x,G.bobber.y,16,.8);sfx.plop();say('Watch the bobber… wait for the !');}
+     splash(G.bobber.x,G.bobber.y,16,.8);sfx.plop();
+     say(G.depth+' cast — watch the bobber, wait for the !');}
  }
  if(G.mode==='waiting'){
    G.bobber.y=G.castTo.y+Math.sin(G.t*3)*3;
@@ -579,7 +586,10 @@ function drawHUD(){
  ctx.lineWidth=3;ctx.strokeStyle='#0b5d7d';ctx.stroke();
  const pct=clamp(G.coins/650,0,1);
  rrPath(824,28,432*pct,22,11);ctx.fillStyle='#ffb703';ctx.fill();
- text('Festival goal  '+G.coins+' / 650 coins',1040,39,18,'#123c52','center',900);
+ ctx.font='900 18px Verdana,Geneva,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.lineWidth=4;ctx.strokeStyle='#0b5d7d';
+ ctx.strokeText('Festival goal  '+G.coins+' / 650 coins',1040,39);
+ text('Festival goal  '+G.coins+' / 650 coins',1040,39,18,'#ffffff','center',900);
  if(G.msgT>0&&G.message&&!G.panel){
    const bfs=G.message.length>42?19:23;
    ctx.font='900 '+bfs+'px Verdana,Geneva,sans-serif';
@@ -606,27 +616,33 @@ function drawHUD(){
  const bl=button(1018,620,112,78,'LOG','L');bl.act=()=>{G.panel=G.panel==='log'?null:'log'};buttons.push(bl);
  const bs=button(1144,620,116,78,'SHOP','S');bs.act=()=>{G.panel=G.panel==='shop'?null:'shop'};buttons.push(bs);
  if(G.mode==='charging'){
-   panel(420,540,440,58);text('CAST POWER',640,558,16,'#527083','center',900);
-   rrPath(446,576,388,14,7);ctx.fillStyle='#dceef5';ctx.fill();
-   rrPath(446,576,388*G.power/100,14,7);ctx.fillStyle=G.power>82?'#e63946':'#ffb703';ctx.fill();
+   panel(420,536,440,66);text('CAST POWER',452,556,16,'#527083','left',900);
+   const zone=G.power<38?'SHALLOW':G.power<72?'MID-WATER':'DEEP — RARE FISH!';
+   text(zone,828,556,17,G.power>=72?'#e63946':'#123c52','right',900);
+   rrPath(446,574,388,14,7);ctx.fillStyle='#dceef5';ctx.fill();
+   rrPath(446,574,388*G.power/100,14,7);ctx.fillStyle=G.power>82?'#e63946':'#ffb703';ctx.fill();
+   [38,72].forEach(p=>{ctx.fillStyle='#0b5d7d';ctx.fillRect(446+388*p/100-2,570,4,22)});
  }
  if(G.mode==='reeling'&&G.fish){
    panel(390,512,500,104);
-   text(G.fish.name+' · '+G.fish.kg+' kg',640,536,25,'#123c52','center',900);
+   text(G.fish.name+' · '+G.fish.kg+' kg · '+G.depth.toUpperCase(),640,536,25,'#123c52','center',900);
    text('REEL',438,570,15,'#527083','left',900);
-   rrPath(500,560,330,18,9);ctx.fillStyle='#dceef5';ctx.fill();
-   rrPath(500,560,330*G.progress/100,18,9);ctx.fillStyle='#2ec4b6';ctx.fill();
+   rrPath(518,560,314,18,9);ctx.fillStyle='#dceef5';ctx.fill();
+   rrPath(518,560,314*G.progress/100,18,9);ctx.fillStyle='#2ec4b6';ctx.fill();
    text('TENSION',438,598,15,'#527083','left',900);
-   rrPath(500,588,330,18,9);ctx.fillStyle='#dceef5';ctx.fill();
-   rrPath(500,588,330*G.tension/100,18,9);
+   rrPath(518,588,314,18,9);ctx.fillStyle='#dceef5';ctx.fill();
+   rrPath(518+314*.78,588,314*.22,18,9);ctx.fillStyle='rgba(230,57,70,.35)';ctx.fill();
+   rrPath(518,588,314*G.tension/100,18,9);
    ctx.fillStyle=G.tension>78?'#e63946':G.tension>55?'#ffb703':'#57c785';ctx.fill();
    text(Math.round(G.progress)+'%',842,570,17,'#123c52','left',900);
+   text(Math.round(G.tension)+'%',842,598,17,G.tension>78?'#e63946':'#123c52','left',900);
  }
 }
 function drawLogPanel(x=806,y=118,w=452,h=486,full=false){
  panel(x,y,w,h);
  outlined('CATCH LOG',x+w/2,y+42,full?40:34,'#ffb703');
- text(G.caught+' fish · '+G.totalKg+' kg total',x+w/2,y+82,21,'#123c52','center',900);
+ const species=new Set(G.log.map(r=>r.name)).size;
+ text(G.caught+' fish · '+G.totalKg+' kg · Species '+species+'/12',x+w/2,y+82,21,'#123c52','center',900);
  const rows=G.log.slice(0,full?7:5);
  if(!rows.length)text('No fish yet — make a cast!',x+w/2,y+150,21,'#527083','center',800);
  rows.forEach((r,i)=>{const ry=y+122+i*(full?52:48);
@@ -643,7 +659,8 @@ function drawShopPanel(){
  panel(250,104,780,500);
  outlined('DOCK SHOP',640,150,44,'#ffb703');
  text('Day '+G.day+' haul: '+G.dayCaught+' fish · '+G.dayCoins+' coins   ·   You have '+G.coins+' coins',
-      640,196,22,'#123c52','center',900);
+      640,188,22,'#123c52','center',900);
+ text('4 upgrade tracks · 2 unlockable spots · 12 fish to collect',640,214,17,'#527083','center',800);
  UPGRADES.forEach((u,i)=>{const x=286+(i%2)*382,y=228+Math.floor(i/2)*126,lv=G.levels[u.id];
    const cost=u.base+lv*55;
    rrPath(x,y,356,104,18);ctx.fillStyle='#eef9ff';ctx.fill();
@@ -658,6 +675,18 @@ function drawShopPanel(){
                   'rarer, richer fish',!G.unlocked[i]&&G.coins>=s.unlock);
    b.act=()=>unlockSpot(i);buttons.push(b);});
 }
+// big readable feature chips: what the festival actually contains
+function drawFeaturePanel(){
+ const feats=['3 SPOTS','12 FISH','TENSION REEL','CATCH LOG','DOCK SHOP','SUN KOI 500c'];
+ panel(918,118,346,392,'rgba(255,252,240,.94)');
+ feats.forEach((f,i)=>{
+   const y=118+38+i*62;
+   ctx.beginPath();ctx.arc(956,y,13,0,TAU);
+   ctx.fillStyle=i===5?'#e63946':'#ffb703';ctx.fill();
+   ctx.lineWidth=3;ctx.strokeStyle='#0b5d7d';ctx.stroke();
+   text(f,984,y+1,29,i===5?'#e63946':'#123c52','left',900);
+ });
+}
 function drawOverlays(){
  if(G.mode==='title'){
    panel(330,150,620,390);
@@ -665,7 +694,8 @@ function drawOverlays(){
    text('Cast · hook the bite · feather the tension',640,282,24,'#123c52','center',900);
    text('Fill your catch log, upgrade at the dock shop,',640,330,21,'#527083','center',700);
    text('unlock the reef and the deep, and land the SUN KOI.',640,362,21,'#527083','center',700);
-   text('3 days · 8 casts a day · goal 650 coins',640,414,22,'#e63946','center',900);
+   text('3 SPOTS · 12 FISH · TENSION REEL · CATCH LOG · DOCK SHOP',640,396,19,'#0b5d7d','center',900);
+   text('3 days · 8 casts a day · goal 650 coins',640,428,22,'#e63946','center',900);
    text('SPACE / mouse: cast & reel   ·   L log   ·   S shop   ·   M mute',640,462,17,'#527083','center',800);
  }
  if(G.panel==='log'&&G.mode!=='shop')drawLogPanel(772,104,452,500,true);
@@ -691,7 +721,7 @@ function draw(){
  const tip=drawFisher();
  drawLineAndFish(tip);
  drawHUD();
- if(G.shotCover)drawLogPanel(856,118,406,486,false);
+ if(G.shotCover)drawFeaturePanel();
  drawOverlays();
 }
 
@@ -740,14 +770,14 @@ function seedCatches(n){
 function setupShot(name){
  G.shot=true;G.mode='ready';G.panel=null;
  if(name==='cover'){
-   seedCatches(7);G.coins=366;G.casts=3;G.shotCover=true;
-   G.fish={...SPOTS[0].fish[3],kg:4.6,value:100,x:648,y:368,dir:1,ph:0};
+   seedCatches(7);G.coins=366;G.casts=3;G.shotCover=true;G.depth='Deep';
+   G.fish={...SPOTS[0].fish[3],kg:4.6,value:100,x:620,y:368,dir:1,ph:0};
    G.mode='reeling';G.progress=82;G.tension=58;G.holding=true;
-   G.bobber={x:648,y:452};G.castTo={x:648,y:452};
+   G.bobber={x:620,y:452};G.castTo={x:620,y:452};
    say('GOLDEN KOI ON THE LINE!',99);
  }else if(name==='reel'){
    G.spot=1;G.unlocked=[true,true,false];makeSwimmers();seedCatches(5);
-   G.coins=356;G.casts=5;G.day=2;
+   G.coins=356;G.casts=5;G.day=2;G.depth='Deep';
    G.fish={...SPOTS[1].fish[0],kg:2.6,value:62,x:1010,y:512,dir:-1,ph:0};
    G.mode='reeling';G.progress=46;G.tension=71;G.holding=true;
    G.bobber={x:1010,y:470};G.castTo={x:1010,y:470};
