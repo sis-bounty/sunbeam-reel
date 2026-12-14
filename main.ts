@@ -24,7 +24,7 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 // Sunbeam Reel hand-in: announce the fishing festival being copied to output.
-const sunbeamReelTitle = 'Sunbeam Reel — cast, hook, feather the tension, land the SUN KOI';
+const sunbeamReelTitle = 'Sunbeam Reel — 3 spots, 12 fish, tension reel, catch log, dock shop, SUN KOI';
 console.log(`Handing in ${sunbeamReelTitle}: copying game/ and screenshots/ to ${out}`);
 
 mkdirSync(out, { recursive: true });

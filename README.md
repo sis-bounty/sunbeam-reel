@@ -1,4 +1,4 @@
-# Sunbeam Reel
+# Sunbeam Reel — 3 spots, 12 fish, tension reel, catch log, dock shop, SUN KOI
 
 [![make.fun · best-fishing-game-20261213-1200](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/sis-bounty/sunbeam-reel/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
@@ -13,10 +13,13 @@ Coral Reef and the Moonlit Deep, and chase the legendary SUN KOI. Reach
 
 - 12 original fish across 3 spots, each with its own colours, size, value
   and fight — from Bubble Perch to the 500-coin SUN KOI
-- Charge-and-release casting, a bite-timing hook, and a hold/release
-  reeling duel against surging fish (snap the line and it is gone)
-- A counted catch log (fish, kilograms, coins, today's worth) and a dock
-  shop with 4 upgrade tracks and 2 unlockable fishing spots
+- Charge-and-release casting across 3 depth zones (shallow, mid-water,
+  deep — deep casts draw rarer fish worth 15% more), a bite-timing hook,
+  and a hold/release tension-reel duel against surging fish (snap the
+  line in the red zone and it is gone)
+- A counted catch log (fish, kilograms, coins, species collected x/12,
+  today's worth) and a dock shop with 4 upgrade tracks and 2 unlockable
+  fishing spots
 - 3 days × 8 casts, a festival goal bar, synthesized sound, keyboard +
   mouse, seeded runs (`?seed=N`), fully offline static files
 
